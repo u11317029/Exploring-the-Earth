@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地球探索與生存指南 - 外星訪客專屬 Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- MathJax 配置與載入：確保 $...$ 與 $$...$$ 數學公式能完美渲染 -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Space Grotesk', 'Share Tech Mono', sans-serif;
+            background-color: #030712;
+            color: #f3f4f6;
+            overflow-x: hidden;
+            /* 讓原生滾動更平滑 */
+            scroll-behavior: smooth;
+        }
+        .cyber-border {
+            border: 1px solid #10b981;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+        }
+        .cyber-bg {
+            background: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(12px);
+        }
+        .glow-text-green {
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+        }
+        .glow-text-blue {
+            text-shadow: 0 0 10px rgba(14, 165, 233, 0.6);
+        }
+        /* 自訂滾動條 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030712;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #34d399;
+        }
+        /* 行星自轉動畫 */
+        @keyframes rotatePlanet {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .rotating-earth {
+            animation: rotatePlanet 40s linear infinite;
+        }
+
+        /* --- 綠光科技感放大鏡游標 --- */
+        /* 外層卡片：探索模式 cursor */
+        .biosphere-card {
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='6'></circle><line x1='21' y1='21' x2='16.65' y2='16.65'></line><line x1='11' y1='8' x2='11' y2='14'></line><line x1='8' y1='11' x2='14' y2='11'></line></svg>") 11 11, zoom-in;
+            transition: all 0.3s ease;
+        }
+        .biosphere-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.4);
+            border-color: #34d399;
+        }
+
+        /* 點擊彈窗內：顯微/高精分析模式 cursor */
+        .modal-zoom-area {
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='10' cy='10' r='7'></circle><line x1='21' y1='21' x2='15' y2='15'></line><line x1='10' y1='7' x2='10' y2='13'></line><line x1='7' y1='10' x2='13' y2='10'></line></svg>") 10 10, zoom-in;
+        }
+
+        /* 卡片懸浮標本高亮效果 */
+        .specimen-item {
+            transition: all 0.2s ease;
+        }
+        .specimen-item:hover {
+            border-color: rgba(52, 211, 153, 0.5);
+            background-color: rgba(16, 185, 129, 0.08);
+            transform: translateX(4px);
+        }
+
+        /* 徽章解鎖霓虹流光 */
+        .badge-glow {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+            animation: pulseGlow 2s infinite alternate;
+        }
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.4); }
+            100% { box-shadow: 0 0 20px rgba(52, 211, 153, 0.8); }
+        }
+
+        /* HUD 滑入通知動畫 */
+        @keyframes slideIn {
+            0% { transform: translateX(120%); opacity: 0; }
+            15% { transform: translateX(0); opacity: 1; }
+            85% { transform: translateX(0); opacity: 1; }
+            100% { transform: translateX(120%); opacity: 0; }
+        }
+        .toast-slide {
+            animation: slideIn 4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        /* 讓遊戲 Canvas 在游標滑入時呈現十字瞄準星 */
+        #game-canvas {
+            cursor: crosshair;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- 全息 Toast 容器 -->
+    <div id="toast-container" class="fixed top-24 right-4 z-[200] flex flex-col gap-3 pointer-events-none max-w-sm w-full"></div>
+
+    <!-- 頂部導航欄 -->
+    <nav class="border-b border-emerald-500/30 bg-gray-950/80 sticky top-0 z-50 backdrop-blur-md px-4 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2 md:space-x-3">
+                <div class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-emerald-500/20 flex items-center justify-center border border-emerald-400">
+                    <i class="fa-solid fa-user-astronaut text-emerald-400 text-sm md:text-lg animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-base md:text-xl font-bold tracking-wider text-emerald-400 glow-text-green">EARTH-GUIDE-v1.4.1</h1>
+                    <p class="text-[9px] md:text-xs text-gray-400">適用星際座標：拉尼亞凱亞超星系團 -> 太陽系 -> 第三行星</p>
+                </div>
+            </div>
+            <div class="hidden lg:flex space-x-6 text-sm">
+                <a href="#stats" class="text-gray-300 hover:text-emerald-400 transition-colors">物理參數</a>
+                <a href="#biosphere" class="text-gray-300 hover:text-emerald-400 transition-colors">生態系統</a>
+                <a href="#culture" class="text-gray-300 hover:text-emerald-400 transition-colors">人類文明</a>
+                <a href="#survival" class="text-gray-300 hover:text-emerald-400 transition-colors">生存指南</a>
+                <a href="#tools" class="text-gray-300 hover:text-emerald-400 transition-colors">互動工具</a>
+                <a href="#ai-terminal" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">AI 諮詢端</a>
+            </div>
+            <!-- 優化連線安全顯示，防止切到 -->
+            <div class="flex items-center">
+                <span class="px-2 py-0.5 md:px-3 md:py-1 text-[10px] md:text-xs rounded-full border border-emerald-500 text-emerald-400 bg-emerald-500/10 whitespace-nowrap">
+                    <i class="fa-solid fa-signal mr-0.5 md:mr-1"></i> <span class="hidden sm:inline">量子</span>安全
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 space-y-16 flex-grow">
+        <!-- 歡迎與大看板 -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-6">
+            <div class="lg:col-span-7 space-y-6">
+                <div class="inline-block px-3 py-1 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs tracking-widest uppercase">
+                    宇宙和平共處協議 (非入侵型)
+                </div>
+                <h2 class="text-4xl md:text-6xl font-extrabold tracking-tight">
+                    歡迎來到 <span class="text-sky-400 glow-text-blue">地球</span>
+                    <br><span class="text-emerald-400 font-mono text-2xl md:text-3xl">Laniakea.Sol.III</span>
+                </h2>
+                <p class="text-gray-400 text-lg leading-relaxed">
+                    尊敬的星際旅者，本手冊專為智慧生命形式設計。地球是一顆富含液體水（$H_2O$）、擁有強大磁層、表面覆蓋著碳基生物的活躍行星。在此手冊中，您將獲得理解地球人所需的一切基本知識。
+                </p>
+                <div class="flex flex-wrap gap-4 pt-2">
+                    <a href="#ai-terminal" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-semibold transition-all duration-300 shadow-[0_0_15px_rgba(16,185,129,0.4)] flex items-center space-x-2">
+                        <i class="fa-solid fa-robot"></i>
+                        <span>啟動星際 AI 提問箱</span>
+                    </a>
+                    <a href="#tools" class="px-6 py-3 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-lg font-semibold border border-gray-700 transition-all duration-300 flex items-center space-x-2">
+                        <i class="fa-solid fa-gamepad"></i>
+                        <span>測試地球重力/小遊戲</span>
+                    </a>
+                </div>
+            </div>
+            <div class="lg:col-span-5 flex justify-center relative">
+                <!-- 裝飾用霓虹光圈 -->
+                <div class="absolute w-80 h-80 rounded-full bg-sky-500/10 blur-3xl -z-10 animate-pulse"></div>
+                <!-- 互動式地球 SVG -->
+                <div class="relative w-72 h-72 md:w-96 md:h-96">
+                    <svg viewBox="0 0 100 100" class="w-full h-full rotating-earth">
+                        <!-- 海洋背景 -->
+                        <circle cx="50" cy="50" r="48" fill="#0d1b2a" stroke="#00b4d8" stroke-width="0.5" />
+                        <!-- 簡化版陸地圖案 -->
+                        <path d="M 30,25 Q 35,20 40,25 T 50,35 T 45,50 T 35,55 T 25,45 Z" fill="#2d6a4f" opacity="0.9" />
+                        <path d="M 60,35 Q 70,30 80,40 T 75,60 T 60,70 T 50,60 T 55,45 Z" fill="#2d6a4f" opacity="0.9" />
+                        <path d="M 40,70 Q 45,75 55,75 T 50,85 T 35,80 Z" fill="#2d6a4f" opacity="0.9" />
+                        <!-- 大氣層薄霧 -->
+                        <circle cx="50" cy="50" r="48" fill="none" stroke="#90e0ef" stroke-width="2" opacity="0.5" />
+                        <!-- 雲霧效果 -->
+                        <path d="M 20,40 Q 30,35 45,40 T 70,35 T 85,45" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.4" stroke-linecap="round" />
+                        <path d="M 15,60 Q 35,65 50,55 T 80,60" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.3" stroke-linecap="round" />
+                    </svg>
+                    <!-- 地球資訊小標籤 -->
+                    <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-gray-900/90 border border-emerald-400 px-4 py-2 rounded text-center whitespace-nowrap">
+                        <span class="text-xs font-mono text-emerald-400">平均半徑: 6,371 km</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 地球基本參數 -->
+        <section id="stats" class="scroll-mt-24 space-y-8">
+            <div class="border-l-4 border-emerald-500 pl-4">
+                <h3 class="text-2xl font-bold tracking-wide">地球物理參數表</h3>
+                <p class="text-sm text-gray-400">在您降落前，請調校您的環境適應裝甲（H.A.S.）至以下數值：</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 參數1: 重力 -->
+                <div class="cyber-bg cyber-border p-6 rounded-xl hover:scale-105 transition-transform duration-300">
+                    <div class="text-emerald-400 text-3xl mb-4"><i class="fa-solid fa-weight-hanging"></i></div>
+                    <h4 class="text-lg font-semibold text-gray-200">表面重力</h4>
+                    <p class="text-2xl font-bold text-white mt-1">$9.807 \text{ m/s}^2$ <span class="text-sm text-emerald-400">(1.0 G)</span></p>
+                    <p class="text-xs text-gray-400 mt-2">以此為基底調整肌肉張力或反重力滑行器，防止骨骼碎裂或漂移。</p>
+                </div>
+                <!-- 參數2: 大氣 -->
+                <div class="cyber-bg cyber-border p-6 rounded-xl hover:scale-105 transition-transform duration-300">
+                    <div class="text-emerald-400 text-3xl mb-4"><i class="fa-solid fa-wind"></i></div>
+                    <h4 class="text-lg font-semibold text-gray-200">大氣組成</h4>
+                    <p class="text-2xl font-bold text-white mt-1">$N_2\text{ (78\%) } + O_2\text{ (21\%)}$</p>
+                    <p class="text-xs text-gray-400 mt-2">富含高度活躍的氧化劑。對多數矽基生命有腐蝕性，請攜帶呼吸過濾器。</p>
+                </div>
+                <!-- 參數3: 溫度 -->
+                <div class="cyber-bg cyber-border p-6 rounded-xl hover:scale-105 transition-transform duration-300">
+                    <div class="text-emerald-400 text-3xl mb-4"><i class="fa-solid fa-temperature-half"></i></div>
+                    <h4 class="text-lg font-semibold text-gray-200">平均溫度</h4>
+                    <p class="text-2xl font-bold text-white mt-1">$15^\circ\text{C}$ <span class="text-sm text-emerald-400">(288 K)</span></p>
+                    <p class="text-xs text-gray-400 mt-2">極值範圍約為 $-89^\circ\text{C}$ 至 $57^\circ\text{C}$。建議啟用熱能平衡護套。</p>
+                </div>
+                <!-- 參數4: 水資源 -->
+                <div class="cyber-bg cyber-border p-6 rounded-xl hover:scale-105 transition-transform duration-300">
+                    <div class="text-emerald-400 text-3xl mb-4"><i class="fa-solid fa-droplet"></i></div>
+                    <h4 class="text-lg font-semibold text-gray-200">液態水覆蓋率</h4>
+                    <p class="text-2xl font-bold text-white mt-1">70.8 %</p>
+                    <p class="text-xs text-gray-400 mt-2">又稱「水球」。液態水是此處生命的基石，大部為高鹽度海洋。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 生態系統 -->
+        <section id="biosphere" class="scroll-mt-24 space-y-8">
+            <div class="border-l-4 border-emerald-500 pl-4">
+                <div class="flex items-center space-x-3">
+                    <h3 class="text-2xl font-bold tracking-wide">全域生態全息掃描儀</h3>
+                    <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-xs font-mono rounded border border-emerald-400/30 animate-pulse">掃描儀 v1.4 - 已擴充海洋與深海無光生態系</span>
+                </div>
+                <p class="text-sm text-gray-400">當您將滑鼠移入卡片或彈出的詳細報告時，游標會自動載入**「綠光科技放大鏡 🔍」**。點擊任何卡片解密深度生命報告。</p>
+            </div>
+
+            <!-- 7大生態系統網格 (擴充了深海無光帶) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- 1. 溫帶與熱帶陸地森林 -->
+                <div onclick="openScanner('forest')" class="biosphere-card bg-gray-900/40 border border-emerald-500/20 p-6 rounded-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-emerald-400 font-bold tracking-wide uppercase text-xs font-mono">01 / 陸地森林 (Forests)</span>
+                            <i class="fa-solid fa-tree text-emerald-400 text-lg"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-4">
+                            覆蓋著高大光合植物（樹木）的固體表面。含有地球最密集的固體多細胞生物量。
+                        </p>
+                        <div class="flex items-center justify-between text-xs text-gray-400 border-t border-emerald-500/10 pt-3 font-mono">
+                            <span>主導：碳基纖維生命</span>
+                            <span class="text-emerald-400">🔍 點擊深度掃描</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 淺海與珊瑚礁 -->
+                <div onclick="openScanner('ocean')" class="biosphere-card bg-gray-900/40 border border-sky-500/20 p-6 rounded-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sky-400 font-bold tracking-wide uppercase text-xs font-mono">02 / 淺海珊瑚礁 (Reefs)</span>
+                            <i class="fa-solid fa-fish text-sky-400 text-lg"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-4">
+                            高鹽度、富含光照的淺海。是水下生物多樣性密度最高的超巨型熱帶生物大都市。
+                        </p>
+                        <div class="flex items-center justify-between text-xs text-gray-400 border-t border-sky-500/10 pt-3 font-mono">
+                            <span>主導：刺胞與游動脊椎生命</span>
+                            <span class="text-sky-400">🔍 點擊深度掃描</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 新增：深海無光帶 -->
+                <div onclick="openScanner('abyssal_pelagic')" class="biosphere-card bg-gray-900/40 border border-blue-600/30 p-6 rounded-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-blue-500 font-bold tracking-wide uppercase text-xs font-mono">03 / 深海無光帶 (Abyssal Pelagic)</span>
+                            <i class="fa-solid fa-water text-blue-500 text-lg"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-4">
+                            水深 4,000 公尺以下的無盡幽暗水域。沒有任何陽光到達，生命演化出高度特異的发光與抗壓構造。
+                        </p>
+                        <div class="flex items-center justify-between text-xs text-gray-400 border-t border-blue-600/20 pt-3 font-mono">
+                            <span>主導：發光浮游與巨型流體生命</span>
+                            <span class="text-blue-400">🔍 點擊深度掃描</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. 極地與永凍土 -->
+                <div onclick="openScanner('polar')" class="biosphere-card bg-gray-900/40 border border-blue-400/20 p-6 rounded-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-blue-400 font-bold tracking-wide uppercase text-xs font-mono">04 / 極地冰原 (Polar)</span>
+                            <i class="fa-regular fa-snowflake text-blue-400 text-lg"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-4">
+                            長期處於低溫（水固態冰狀態）的寒冷極限環境。這裡生存著極度耐低溫的恆溫生命體。
+                        </p>
+                        <div class="flex items-center justify-between text-xs text-gray-400 border-t border-blue-500/10 pt-3 font-mono">
+                            <span>主導：極限耐寒脂類動物</span>
+                            <span class="text-blue-400">🔍 點擊深度掃描</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. 深海火山熱泉 -->
+                <div onclick="openScanner('abyssal')" class="biosphere-card bg-gray-900/40 border border-red-500/20 p-6 rounded-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-red-400 font-bold tracking-wide uppercase text-xs font-mono">05 / 深海熱泉 (Hydrothermal)</span>
+                            <i class="fa-solid fa-volcano text-red-400 text-lg"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-4">
+                            無光、超高壓、富含硫化物與地熱能的深海底部。完全不依賴太陽光的獨立能量金字塔。
+                        </p>
+                        <div class="flex items-center justify-between text-xs text-gray-400 border-t border-red-500/10 pt-3 font-mono">
+                            <span>主導：化學合成嗜極古菌</span>
+                            <span class="text-red-400">🔍 點擊深度掃描</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. 高空與大氣層 -->
+                <div onclick="openScanner('atmosphere')" class="biosphere-card bg-gray-900/40 border border-purple-500/20 p-6 rounded-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-purple-400 font-bold tracking-wide uppercase text-xs font-mono">06 / 雲霄大氣 (Atmospheric)</span>
+                            <i class="fa-solid fa-cloud text-purple-400 text-lg"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-4">
+                            充滿流動空氣的立體生態。雖然缺乏固體著陸點，卻是飛行生物與微小菌孢的高速公路。
+                        </p>
+                        <div class="flex items-center justify-between text-xs text-gray-400 border-t border-purple-500/10 pt-3 font-mono">
+                            <span>主導：中空骨骼飛行生命</span>
+                            <span class="text-purple-400">🔍 點擊深度掃描</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. 人類都市與共生圈 -->
+                <div onclick="openScanner('urban')" class="biosphere-card bg-gray-900/40 border border-amber-500/20 p-6 rounded-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-amber-400 font-bold tracking-wide uppercase text-xs font-mono">07 / 都市共生圈 (Urbanized)</span>
+                            <i class="fa-solid fa-city text-amber-400 text-lg"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-4">
+                            由優勢智人以矽酸鹽（水泥）、鐵與電磁網絡建立的人工棲地。擁有獨特的社會選擇演化鏈。
+                        </p>
+                        <div class="flex items-center justify-between text-xs text-gray-400 border-t border-amber-500/10 pt-3 font-mono">
+                            <span>主導：科技智慧生命及其共生鏈</span>
+                            <span class="text-amber-400">🔍 點擊深度掃描</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 全息分析儀彈窗面板 (Holographic Modal) -->
+            <div id="scanner-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+                <div class="modal-zoom-area cyber-bg border border-emerald-400 w-full max-w-2xl rounded-2xl overflow-hidden shadow-[0_0_50px_rgba(16,185,129,0.4)] flex flex-col max-h-[85vh]">
+                    <!-- 彈窗頭部 -->
+                    <div class="border-b border-emerald-500/30 p-4 bg-emerald-500/10 flex justify-between items-center cursor-default">
+                        <div class="flex items-center space-x-2 text-emerald-400">
+                            <i class="fa-solid fa-satellite-dish animate-pulse"></i>
+                            <span id="modal-tag" class="font-mono text-xs tracking-wider">SPECTRUM ANALYSIS</span>
+                        </div>
+                        <button onclick="closeScanner()" class="text-gray-400 hover:text-white text-lg font-mono flex items-center space-x-1 hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-xmark"></i> <span>CLOSE [ESC]</span>
+                        </button>
+                    </div>
+                    <!-- 彈窗內容 -->
+                    <div class="p-6 space-y-6 overflow-y-auto flex-grow text-gray-300">
+                        <div class="flex items-start space-x-4">
+                            <div id="modal-icon" class="text-5xl p-3 bg-emerald-500/10 rounded-xl border border-emerald-500/30">🌲</div>
+                            <div class="space-y-1">
+                                <h4 id="modal-title" class="text-2xl font-bold text-white">生態系名稱</h4>
+                                <p id="modal-summary" class="text-sm text-emerald-400 font-mono"></p>
+                            </div>
+                        </div>
+
+                        <!-- 關鍵生態環境參數表格 -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 border border-emerald-500/20 bg-black/40 p-4 rounded-lg font-mono text-xs">
+                            <div>
+                                <span class="text-emerald-500/60 block mb-0.5">生命基礎分子</span>
+                                <span class="text-white font-bold" id="modal-chem">碳 (C), 水 (H₂O)</span>
+                            </div>
+                            <div>
+                                <span class="text-emerald-500/60 block mb-0.5">平均 pH 值範圍</span>
+                                <span class="text-white font-bold" id="modal-ph">6.5 - 7.5</span>
+                            </div>
+                            <div>
+                                <span class="text-emerald-500/60 block mb-0.5">基底壓力強度</span>
+                                <span class="text-white font-bold" id="modal-pressure">1.0 atm</span>
+                            </div>
+                            <div>
+                                <span class="text-emerald-500/60 block mb-0.5">背景輻射劑量</span>
+                                <span class="text-white font-bold" id="modal-rad">0.1 μSv/h</span>
+                            </div>
+                            <div class="col-span-2">
+                                <span class="text-emerald-500/60 block mb-0.5">全球生物總量佔比</span>
+                                <span class="text-emerald-300 font-bold" id="modal-biomass">高</span>
+                            </div>
+                            <div class="col-span-2">
+                                <span class="text-emerald-500/60 block mb-0.5">星際訪客危險係數</span>
+                                <span class="text-red-400 font-bold" id="modal-threat">極低</span>
+                            </div>
+                        </div>
+
+                        <!-- 深入分析 -->
+                        <div class="space-y-2">
+                            <h5 class="text-sm font-bold text-white tracking-wide border-b border-gray-700 pb-1 flex items-center space-x-2">
+                                <i class="fa-solid fa-circle-info text-emerald-400"></i>
+                                <span>量子分析特徵與能流能譜 (Quantum Analysis)</span>
+                            </h5>
+                            <p id="modal-desc" class="text-sm leading-relaxed text-gray-400 font-sans">詳細資訊載入中...</p>
+                        </div>
+
+                        <!-- 代表標本清單 -->
+                        <div class="space-y-3">
+                            <h5 class="text-sm font-bold text-white tracking-wide border-b border-gray-700 pb-1 flex items-center space-x-2">
+                                <i class="fa-solid fa-dna text-emerald-400"></i>
+                                <span>重點萃取標本數據 (Extracted Specimens)</span>
+                            </h5>
+                            <div id="modal-specimens" class="space-y-3">
+                                <!-- 動態載入多個高度詳細標本 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 人類文明與溝通 -->
+        <section id="culture" class="scroll-mt-24 space-y-8">
+            <div class="border-l-4 border-emerald-500 pl-4">
+                <h3 class="text-2xl font-bold tracking-wide">優勢物種：人類 (Homo Sapiens)</h3>
+                <p class="text-sm text-gray-400">地球上唯一的二級智慧（即將邁入卡爾達肖夫指數 1.0 的文明）。</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- 感官與感知 -->
+                <div class="bg-gray-950 p-6 rounded-xl border border-emerald-500/20 space-y-4">
+                    <h4 class="text-lg font-semibold text-emerald-400 flex items-center space-x-2">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>人類的限制型感官</span>
+                    </h4>
+                    <p class="text-sm text-gray-300 leading-relaxed">
+                        與許多星際種族不同，人類的肉體感官非常受限。在與他們交流時請特別留意：
+                    </p>
+                    <ul class="space-y-3 text-sm font-mono text-gray-400 pl-2">
+                        <li><span class="text-emerald-400">▶ 視覺範圍：</span> 僅限電磁波的 $380 - 750\text{ nm}$ （紅光到紫光）。他們看不到紅外線或紫外線。請關閉您的相位隱形或調整至可見光波段。</li>
+                        <li><span class="text-emerald-400">▶ 聽覺範圍：</span> 約為 $20 - 20,000\text{ Hz}$。若您使用超音波或次音波通訊，他們將完全無法感知。</li>
+                        <li><span class="text-emerald-400">▶ 主要通訊：</span> 依靠氣流振動聲帶發出聲音，並透過光學顯示符號（文字）。</li>
+                    </ul>
+                </div>
+
+                <!-- 社會結構 -->
+                <div class="bg-gray-950 p-6 rounded-xl border border-emerald-500/20 space-y-4">
+                    <h4 class="text-lg font-semibold text-emerald-400 flex items-center space-x-2">
+                        <i class="fa-solid fa-network-wired"></i>
+                        <span>多元且分裂的文明結構</span>
+                    </h4>
+                    <p class="text-sm text-gray-300 leading-relaxed">
+                        人類目前沒有統一的全球政府（尚未達成一級文明）。
+                    </p>
+                    <ul class="space-y-3 text-sm font-mono text-gray-400 pl-2">
+                        <li><span class="text-emerald-400">▶ 政治實體：</span> 地球表面被劃分成約 200 個稱為「國家」的行政區域。</li>
+                        <li><span class="text-emerald-400">▶ 溝通障礙：</span> 全球有超過 7000 種不同的口頭語言。不過大部分人使用少數幾種主流語言（例如漢語、英語、西班牙語）。</li>
+                        <li><span class="text-emerald-400">▶ 主要媒介：</span> 他們目前重度依賴被稱為「互聯網」的分布式電磁網絡進行集體意識整合。</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 外星生存/旅遊指南 -->
+        <section id="survival" class="scroll-mt-24 space-y-8">
+            <div class="border-l-4 border-emerald-500 pl-4">
+                <h3 class="text-2xl font-bold tracking-wide">外星訪客安全與生存指南</h3>
+                <p class="text-sm text-gray-400">為保證您的碳基/矽基壽命不受損害，請嚴格遵守以下準則：</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 指南1 -->
+                <div class="bg-red-950/20 border border-red-500/30 p-6 rounded-xl space-y-3">
+                    <div class="flex items-center space-x-3 text-red-400 font-bold">
+                        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                        <span>安全警報 01：水資源</span>
+                    </div>
+                    <p class="text-sm text-gray-300 leading-relaxed">
+                        雖然地球表面到處都是水，但未經過濾的天然水充滿了細菌、病毒和工業重金屬。請勿直接將其吸入您的營養腔中，這會造成嚴重的系統格式化。
+                    </p>
+                </div>
+                <!-- 指南2 -->
+                <div class="bg-yellow-950/20 border border-yellow-500/30 p-6 rounded-xl space-y-3">
+                    <div class="flex items-center space-x-3 text-yellow-400 font-bold">
+                        <i class="fa-solid fa-shield-cat text-xl"></i>
+                        <span>安全警報 02：貓咪與地表主宰</span>
+                    </div>
+                    <p class="text-sm text-gray-300 leading-relaxed">
+                        不要被名為「貓（Felis catus）」的小型四足毛茸生物欺騙。它們看似無害，但卻完全操縱了人類。若試圖觸摸其腹部，您極有可能遭受毀滅性的物理抓傷。
+                    </p>
+                </div>
+                <!-- 指南3 -->
+                <div class="bg-emerald-950/20 border border-emerald-500/30 p-6 rounded-xl space-y-3">
+                    <div class="flex items-center space-x-3 text-emerald-400 font-bold">
+                        <i class="fa-solid fa-handshake text-xl"></i>
+                        <span>交流禮儀：微笑</span>
+                    </div>
+                    <p class="text-sm text-gray-300 leading-relaxed">
+                        人類在表示友好時，會露出上顎與下顎骨骼的一部分（微笑）。這在某些星球代表肉食掠食者的威脅，但在地球，這是代表和平與好感。請放鬆，不要還擊。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 互動工具板塊與小遊戲 -->
+        <section id="tools" class="scroll-mt-24 space-y-8">
+            <div class="border-l-4 border-emerald-500 pl-4">
+                <h3 class="text-2xl font-bold tracking-wide">星際工具箱與特適娛樂 (Interactive Tools & Game)</h3>
+                <p class="text-sm text-gray-400">包含重力模擬器、光折射與大氣散射模擬、星際翻譯器，以及「地球大氣探勘小遊戲」！</p>
+            </div>
+
+            <!-- 第一排：重力與翻譯 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- 互動1: 星際重力模擬器 -->
+                <div class="bg-gray-950 p-6 rounded-xl border border-emerald-500/20 space-y-4">
+                    <h4 class="text-lg font-semibold text-emerald-400 flex items-center space-x-2">
+                        <i class="fa-solid fa-apple-whole"></i>
+                        <span>重力模擬器 (Gravity Simulator)</span>
+                    </h4>
+                    <p class="text-sm text-gray-400">
+                        選擇不同行星的重力常數，看看在地球（1.0G）下，一個蘋果掉落與彈跳的速度有何不同：
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="setGravity(9.8, '地球')" class="px-3 py-1 bg-emerald-500 text-black rounded text-xs font-bold hover:bg-emerald-400">地球 (9.8 m/s²)</button>
+                            <button onclick="setGravity(1.6, '地球的衛星-月球')" class="px-3 py-1 bg-gray-700 text-gray-200 rounded text-xs font-bold hover:bg-emerald-400">月球 (1.6 m/s²)</button>
+                            <button onclick="setGravity(24.7, '太陽系最大行星-木星')" class="px-3 py-1 bg-gray-700 text-gray-200 rounded text-xs font-bold hover:bg-emerald-400">木星 (24.7 m/s²)</button>
+                            <button onclick="setGravity(3.7, '荒涼的紅星-火星')" class="px-3 py-1 bg-gray-700 text-gray-200 rounded text-xs font-bold hover:bg-emerald-400">火星 (3.7 m/s²)</button>
+                        </div>
+
+                        <!-- 模擬物理畫布 -->
+                        <div class="relative w-full h-48 bg-black/60 rounded border border-emerald-500/10 overflow-hidden flex flex-col justify-end">
+                            <div class="absolute top-2 left-2 text-xs font-mono text-emerald-400">
+                                模擬區域：<span id="grav-planet">地球</span> (<span id="grav-val">9.8</span> m/s²)
+                            </div>
+                            <!-- 重置按鈕 -->
+                            <button onclick="dropApple()" class="absolute top-2 right-2 px-2 py-1 bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-400 text-xs rounded border border-emerald-500/30">
+                                投下物體
+                            </button>
+
+                            <!-- 地板 -->
+                            <div class="w-full h-4 bg-emerald-950 border-t border-emerald-500/40"></div>
+
+                            <!-- 動態下落物體 -->
+                            <div id="falling-object" class="absolute left-1/2 -translate-x-1/2 text-3xl" style="top: 10px; transition: top 1s cubic-bezier(0.25, 0.1, 0.25, 1);">
+                                🍎
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 互動2: 星際語言翻譯機 -->
+                <div class="bg-gray-950 p-6 rounded-xl border border-emerald-500/20 space-y-4">
+                    <h4 class="text-lg font-semibold text-emerald-400 flex items-center space-x-2">
+                        <i class="fa-solid fa-language"></i>
+                        <span>外星語 → 地球常用口語翻譯器</span>
+                    </h4>
+                    <p class="text-sm text-gray-400">
+                        輸入您的本星系語言（符號或英文），將其解譯為地球基本對話：
+                    </p>
+
+                    <div class="space-y-3">
+                        <input type="text" id="alien-text" placeholder="例：⏁⊑⟒ ⟒⏃⍀⏁⊄ ⟟⌇ ⏚⟒⏃⎍⏁⟟⎎⎍⌰ 或輸入文字" class="w-full bg-black border border-emerald-500/30 rounded px-3 py-2 text-emerald-400 font-mono text-sm focus:outline-none focus:border-emerald-400">
+                        <button onclick="translateAlienText()" class="w-full py-2 bg-emerald-500 text-black hover:bg-emerald-400 font-bold rounded text-sm transition-colors">
+                            解析與編譯地球語
+                        </button>
+                        
+                        <div class="p-3 bg-black/60 rounded border border-emerald-500/10 min-h-[60px] flex items-center">
+                            <p id="translation-result" class="text-sm font-mono text-gray-300">
+                                <span class="text-gray-500 italic">等待解譯訊號...</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第二排：地球大氣光散射與折射模擬器 -->
+            <div class="bg-gray-950 p-6 rounded-xl border border-emerald-500/20 space-y-4">
+                <div class="flex items-center justify-between border-b border-emerald-500/20 pb-2">
+                    <h4 class="text-lg font-semibold text-emerald-400 flex items-center space-x-2">
+                        <i class="fa-solid fa-circle-nodes"></i>
+                        <span>大氣光學與雷利散射模擬 (Rayleigh Scattering Simulator)</span>
+                    </h4>
+                    <span class="text-xs font-mono text-emerald-400/60">$I \propto \frac{1}{\lambda^4}$</span>
+                </div>
+                <p class="text-sm text-gray-400">
+                    拖動滑桿控制太陽光的「入射角度（天頂角）」，模擬陽光穿透不同厚度的地球大氣層，以及調整大氣與懸浮粒子密度，即時觀測地表光譜折射現象：
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- 模擬控制面板 -->
+                    <div class="lg:col-span-5 space-y-4 text-xs font-mono">
+                        <!-- 控制 1 -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-gray-300">
+                                <span>太陽入射天頂角 (Angle)</span>
+                                <span id="opt-angle-val" class="text-emerald-400">90° (正午)</span>
+                            </div>
+                            <input id="opt-angle" type="range" min="15" max="165" value="90" class="w-full h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-emerald-500" oninput="updateAtmosphereSimulation()">
+                            <p class="text-[10px] text-gray-500">角度低時（黃昏/黎明），光線穿越大氣層路徑最長，短波藍光散盡，僅餘長波紅光抵達地表。</p>
+                        </div>
+                        <!-- 控制 2 -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-gray-300">
+                                <span>大氣分子密度 (Density)</span>
+                                <span id="opt-density-val" class="text-emerald-400">1.0x (標準)</span>
+                            </div>
+                            <input id="opt-density" type="range" min="0.1" max="5.0" step="0.1" value="1.0" class="w-full h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-emerald-500" oninput="updateAtmosphereSimulation()">
+                        </div>
+                        <!-- 控制 3 -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-gray-300">
+                                <span>懸浮微粒含量 (PM2.5)</span>
+                                <span id="opt-mie-val" class="text-emerald-400">0% (極淨)</span>
+                            </div>
+                            <input id="opt-mie" type="range" min="0" max="100" value="0" class="w-full h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-emerald-500" oninput="updateAtmosphereSimulation()">
+                        </div>
+                    </div>
+
+                    <!-- 模擬畫布 -->
+                    <div class="lg:col-span-7 relative">
+                        <canvas id="atmosphere-canvas" class="w-full h-44 rounded border border-emerald-500/20 bg-slate-950"></canvas>
+                        <div class="absolute bottom-2 left-2 text-[10px] font-mono text-white/50 bg-black/40 px-2 py-0.5 rounded">
+                            實時地表觀測天色：<span id="sky-desc" class="text-sky-300 font-bold">天藍色</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第三排：外星人專屬大氣收集小遊戲 -->
+            <div class="bg-gray-950 p-6 rounded-xl border border-emerald-500/30 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-emerald-500/20 pb-4">
+                    <div class="space-y-1">
+                        <h4 class="text-xl font-bold text-emerald-400 flex items-center space-x-2">
+                            <i class="fa-solid fa-space-shuttle animate-pulse"></i>
+                            <span>星際探勘：地球生命元素收集戰 (UFO Biosphere Collector)</span>
+                        </h4>
+                        <p class="text-xs text-gray-400">
+                            操作您的探測飛船，收集地球重要的碳基生命元素（葉子、魚類、水分、蘋果），解鎖星際探索徽章！在畫布上<b>直接左右點擊/滑動</b>亦可操控。
+                        </p>
+                    </div>
+                    <!-- 遊戲數值看板 -->
+                    <div class="flex items-center space-x-4 font-mono text-sm bg-black/40 px-4 py-2 rounded border border-emerald-500/10">
+                        <div>分析進度: <span id="game-score" class="text-emerald-400 font-bold">0</span>/100</div>
+                        <div class="text-gray-600">|</div>
+                        <div>護盾能譜: <span id="game-shield" class="text-sky-400 font-bold">100%</span></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- 遊戲主體畫布 -->
+                    <div class="lg:col-span-8 flex flex-col items-center">
+                        <div class="relative w-full max-w-2xl bg-slate-950 rounded-xl overflow-hidden border-2 border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.15)]">
+                            <canvas id="game-canvas" class="w-full h-72 md:h-96 block bg-radial-at-t from-gray-900 to-black"></canvas>
+                        </div>
+                        
+                        <!-- 手機及觸控面板按鈕（大尺寸、防呆） -->
+                        <div class="w-full max-w-2xl mt-4 grid grid-cols-3 gap-3">
+                            <button id="touch-left" class="py-4 bg-gray-900/80 active:bg-emerald-500/40 text-emerald-400 border border-emerald-500/30 rounded-xl text-center select-none flex flex-col items-center justify-center transition-colors">
+                                <i class="fa-solid fa-caret-left text-2xl"></i>
+                                <span class="text-[9px] font-mono mt-1">向左平移</span>
+                            </button>
+                            <button id="touch-start" class="py-4 bg-emerald-500 text-black active:bg-emerald-400 font-bold rounded-xl text-center select-none flex flex-col items-center justify-center transition-transform">
+                                <i class="fa-solid fa-power-off text-lg"></i>
+                                <span id="start-btn-label" class="text-xs mt-1">開始分析</span>
+                            </button>
+                            <button id="touch-right" class="py-4 bg-gray-900/80 active:bg-emerald-500/40 text-emerald-400 border border-emerald-500/30 rounded-xl text-center select-none flex flex-col items-center justify-center transition-colors">
+                                <i class="fa-solid fa-caret-right text-2xl"></i>
+                                <span class="text-[9px] font-mono mt-1">向右平移</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 遊戲成就、規則與控制指引說明 -->
+                    <div class="lg:col-span-4 space-y-4">
+                        <!-- 徽章收集全息面板 -->
+                        <div class="bg-black/60 border border-emerald-500/20 p-5 rounded-xl space-y-4">
+                            <h5 class="text-xs font-mono font-bold text-emerald-400 tracking-wider flex items-center justify-between">
+                                <span>// 已解鎖地球特徵徽章</span>
+                                <span id="unlocked-count" class="text-white">0/5</span>
+                            </h5>
+                            
+                            <div class="grid grid-cols-5 gap-2" id="badges-grid">
+                                <!-- 徽章 1 -->
+                                <div id="badge-contact" class="flex flex-col items-center p-2 rounded-lg border border-gray-800 bg-gray-950/40 opacity-35 transition-all duration-500" title="🪐 初次接觸：啟動探勘分析儀">
+                                    <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center border border-emerald-500/30 text-emerald-400 mb-1">
+                                        <i class="fa-solid fa-satellite-dish text-sm"></i>
+                                    </div>
+                                    <span class="text-[9px] font-mono text-center block leading-tight text-gray-400">初次接觸</span>
+                                </div>
+                                <!-- 徽章 2 -->
+                                <div id="badge-collector" class="flex flex-col items-center p-2 rounded-lg border border-gray-800 bg-gray-950/40 opacity-35 transition-all duration-500" title="🍃 元素採集者：單場收集 5 個碳基生命元素">
+                                    <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center border border-emerald-500/30 text-emerald-400 mb-1">
+                                        <i class="fa-solid fa-dna text-sm"></i>
+                                    </div>
+                                    <span class="text-[9px] font-mono text-center block leading-tight text-gray-400">元素採集</span>
+                                </div>
+                                <!-- 徽章 3 -->
+                                <div id="badge-shield" class="flex flex-col items-center p-2 rounded-lg border border-gray-800 bg-gray-950/40 opacity-35 transition-all duration-500" title="🛡️ 絕對屏障：護盾 100% 完好狀態下達到 50 分">
+                                    <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center border border-emerald-500/30 text-emerald-400 mb-1">
+                                        <i class="fa-solid fa-shield-halved text-sm"></i>
+                                    </div>
+                                    <span class="text-[9px] font-mono text-center block leading-tight text-gray-400">絕對防禦</span>
+                                </div>
+                                <!-- 徽章 4 -->
+                                <div id="badge-victor" class="flex flex-col items-center p-2 rounded-lg border border-gray-800 bg-gray-950/40 opacity-35 transition-all duration-500" title="🏆 測繪大師：成功達到 100 分通關">
+                                    <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center border border-emerald-500/30 text-emerald-400 mb-1">
+                                        <i class="fa-solid fa-award text-sm"></i>
+                                    </div>
+                                    <span class="text-[9px] font-mono text-center block leading-tight text-gray-400">測繪大師</span>
+                                </div>
+                                <!-- 徽章 5 -->
+                                <div id="badge-crash" class="flex flex-col items-center p-2 rounded-lg border border-gray-800 bg-gray-950/40 opacity-35 transition-all duration-500" title="☄️ 幽浮墜毀者：護盾歸零">
+                                    <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center border border-emerald-500/30 text-emerald-400 mb-1">
+                                        <i class="fa-solid fa-burst text-sm"></i>
+                                    </div>
+                                    <span class="text-[9px] font-mono text-center block leading-tight text-gray-400">飛船墜毀</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 系統規則指引 -->
+                        <div class="bg-black/40 border border-emerald-500/10 p-5 rounded-xl space-y-4 text-xs font-mono">
+                            <h5 class="text-sm font-bold text-white tracking-wider">// 系統操作協議：</h5>
+                            <ul class="space-y-2.5 text-gray-400">
+                                <li><span class="text-emerald-400">◀ 鍵盤操控：</span> 使用方向鍵的 <kbd class="px-1.5 py-0.5 bg-gray-800 rounded border border-gray-600 text-white">Left ◀</kbd> 與 <kbd class="px-1.5 py-0.5 bg-gray-800 rounded border border-gray-600 text-white">Right ▶</kbd>。</li>
+                                <li><span class="text-emerald-400">📱 雙重指尖控制：</span> 除了按鈕外，可以直接在畫布上<b>按住並左右移動滑鼠或手指</b>，UFO 就會立刻跟隨。</li>
+                                <li class="border-t border-emerald-500/10 pt-2"><span class="text-emerald-400">🧬 掃描採集目標 (+10%)：</span><br>
+                                    葉片 🍃、魚 🐟、水滴 💧、蘋果 🍎
+                                </li>
+                                <li><span class="text-red-400">🛰️ 碰撞威脅 (-20% 護盾)：</span><br>
+                                    人造太空垃圾 🛰️、高度酸性對流雨 🌧️
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI 諮詢端（Gemini-2.5-Flash） -->
+        <section id="ai-terminal" class="scroll-mt-24 space-y-8">
+            <div class="border-l-4 border-emerald-400 pl-4">
+                <h3 class="text-2xl font-bold tracking-wide text-emerald-400 glow-text-green">星際 AI 即時諮詢終端 (Gemini-2.5-Flash)</h3>
+                <p class="text-sm text-gray-400">
+                    對地球還有更深層的疑問？可以直接問我們為您建立的**「地球全知資訊代理（Earth Info Agent）」**！
+                </p>
+            </div>
+
+            <div class="cyber-bg cyber-border p-6 rounded-2xl space-y-4">
+                <div class="flex items-center space-x-3 text-emerald-400">
+                    <i class="fa-solid fa-terminal text-lg"></i>
+                    <span class="font-mono text-sm">USER@SOL-3-TERMINAL:~$ ./ask_about_earth</span>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-xs text-gray-400 font-mono">請選擇或輸入外星人關心的地球問題：</label>
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        <button onclick="presetQuestion('為什麼地球天空是藍色的，但黃昏是紅色的？')" class="px-3 py-1 bg-gray-800 hover:bg-gray-700 text-xs rounded-full border border-gray-700 text-gray-300">天空顏色之謎 🌤️</button>
+                        <button onclick="presetQuestion('人類為什麼需要每24小時閉眼休息8小時（睡眠）？')" class="px-3 py-1 bg-gray-800 hover:bg-gray-700 text-xs rounded-full border border-gray-700 text-gray-300">地球人的睡眠 💤</button>
+                        <button onclick="presetQuestion('地球人發明的「錢（貨幣）」是什麼概念？')" class="px-3 py-1 bg-gray-800 hover:bg-gray-700 text-xs rounded-full border border-gray-700 text-gray-300">貨幣系統 💵</button>
+                        <button onclick="presetQuestion('為什麼有些地球人喜歡吃極度辛辣（如辣椒）的致命植物？')" class="px-3 py-1 bg-gray-800 hover:bg-gray-700 text-xs rounded-full border border-gray-700 text-gray-300">辣椒自虐行為 🌶️</button>
+                    </div>
+                    <textarea id="ai-prompt" rows="3" class="w-full bg-black/90 border border-emerald-400/40 rounded-xl p-3 text-emerald-300 font-mono text-sm focus:outline-none focus:border-emerald-400 placeholder-emerald-800" placeholder="在此輸入您對地球的任何疑惑（例如：地球上的貓咪是最高主宰嗎？為什麼人類喜歡對著螢幕傻笑？）..."></textarea>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <div id="ai-status" class="text-xs text-gray-400 font-mono flex items-center space-x-2">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <span>系統就緒，準備接收量子波動</span>
+                    </div>
+                    <button onclick="queryGemini()" id="send-btn" class="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-bold rounded-xl text-sm transition-all shadow-[0_0_10px_rgba(16,185,129,0.3)]">
+                        傳送星際波段 ⚡
+                    </button>
+                </div>
+
+                <!-- 回覆面板 -->
+                <div class="mt-4 p-4 bg-black/80 rounded-xl border border-emerald-500/20 min-h-[150px] relative">
+                    <p class="text-xs font-mono text-emerald-500/60 mb-2">// 來自地球全知代理的回應數據：</p>
+                    <div id="ai-response" class="text-sm leading-relaxed text-gray-300 font-sans space-y-2 whitespace-pre-line">
+                        <span class="text-gray-500 italic">在此等待 AI 量子回應... 試試點擊上方預設問題並傳送！</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="border-t border-emerald-500/20 bg-gray-950 py-8 px-6 text-center text-xs text-gray-500">
+        <div class="max-w-7xl mx-auto space-y-3">
+            <p>星際探險者入口網 · 本資訊遵循《銀河系智慧生命交流法案第三條：誠信與無害原則》</p>
+            <p>與外星文明共榮 · 地球歡迎您 🌌</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript 交互邏輯 -->
+    <script>
+        // --- 1. 星際自訂平滑導航邏輯 ---
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    const navHeight = 80;
+                    const elementPosition = targetElement.getBoundingClientRect().top + window.scrollY;
+                    const offsetPosition = elementPosition - navHeight;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // --- 2. 生態掃描全息庫 (7大區塊) ---
+        const scanDatabase = {
+            forest: {
+                title: "01 / 陸地森林生態系 (Terrestrial Forests)",
+                tag: "DECRYPTION STATUS: 100% COMPLETE (BIOMASS APEX)",
+                icon: "🌲",
+                chem: "碳 (C) · 纖維素 · 水原液",
+                ph: "5.5 - 7.0 (微酸至中性腐植土)",
+                pressure: "1.00 atm (標準地表重力氣壓)",
+                rad: "0.08 - 0.12 μSv/h (極安全微弱熱輻射)",
+                biomass: "450 Gigatons (佔地表固體有機質之首)",
+                threat: "低 (注意偶發性高溫、具刺尖植物及掠食獸)",
+                summary: "行光合作用之固著性三維幾何生命體所構成的強大碳匯體系。",
+                desc: "森林生態系是地球地表生物圈的主引擎。植物葉片內之葉綠體（Chloroplast）在太陽能發射光譜（$380 - 750\\text{ nm}$）的驅動下，進行水的光解並還原二氧化碳，輸出大量碳水化合物及氣態分子氧（$O_2$）。其地底伴隨著數十億公里盤根錯節的化學物質與離子交換網，負責調節整顆星球的水合循環與氣候系統。",
+                specimens: [
+                    { 
+                        emoji: "🌳", 
+                        name: "高等木本植物 (Trees)", 
+                        desc: "演化出堅硬『木質素』外牆的巨型細胞管路。可阻絕環境重力，並在根系與葉片端形成高達數十個大氣壓的蒸散負壓，將大量液態水泵往天際。",
+                        guide: "🟢 友善行為。可供作著陸、能源反射屏障及碳源補給物。"
+                    },
+                    { 
+                        emoji: "🍄", 
+                        name: "菌根真菌集體網路 (Wood Wide Web)", 
+                        desc: "隱匿於地下土層中的百億公里級超大型真菌菌絲網。扮演整片森林的『分散式神經系統』，可跨物種傳輸離子訊號與化學警報，調配全域資源。",
+                        guide: "🟡 敏感。對高壓靜電或強量子脈衝極度敏感，建議降落時降低防護盾能量，以免干擾其網絡。"
+                    },
+                    {
+                        emoji: "🐺",
+                        name: "碳基陸行哺乳獵食者 (Canis lupus - 狼)",
+                        desc: "具有四足高速協調機動性與熱成像、聽覺、嗅覺等多重整合分析儀的群居型捕食者。擅長以高能聲波（嚎叫）進行超遠程定位溝通。",
+                        guide: "🔴 具物理敵意。若接近請開啟光學隱形或利用高頻干擾器使其感官暫時過載。"
+                    },
+                    {
+                        emoji: "🪱",
+                        name: "地底有機物質碎食者 (Oligochaeta - 蚯蚓)",
+                        desc: "無眼骨質蠕形動物，終生活動於黑暗土層。透過吞食岩石細砂、腐植質，運用體內消化液將堅硬碳分子轉化為高活性離子土壤介質，為森林樹根打通氣流管道。",
+                        guide: "🟢 極安全。是極佳的地表土壤改造工兵，可以大量收集以加速改造溫室。"
+                    }
+                ]
+            },
+            ocean: {
+                title: "02 / 淺海珊瑚礁生態系 (Coral Reefs)",
+                tag: "DECRYPTION STATUS: 100% COMPLETE (BIODIVERSITY DOME)",
+                icon: "🐟",
+                chem: "碳酸鈣 (CaCO₃) · 鹽水溶液 · 氯離子",
+                ph: "8.1 - 8.3 (弱鹼性緩衝緩衝液體環境)",
+                pressure: "1.10 - 2.50 atm (受流體靜水壓增加影響)",
+                rad: "0.05 - 0.09 μSv/h (水體高屏蔽效應)",
+                biomass: "極高 (覆蓋地表 0.1% 卻供養了 25% 以上海洋生命)",
+                threat: "中 (局部珊瑚含有劇毒刺細胞、具腐蝕性液體)",
+                summary: "微型鈣化無脊椎聚落與高度飽和魚類群集構築的極致流體城市。",
+                desc: "珊瑚礁是地球液態水域最宏偉的活體城市。微型珊瑚蟲（Coral polyps）與微型藻類（蟲黃藻）達成深度互利共生。藻類進行光合作用提供營養，珊瑚蟲則利用海水中飽和的鈣離子與碳酸根離子，沉澱出堅固的三維碳酸鈣骨骼，建構了供養萬種海洋動植物生存的極致繁複流體棲地。",
+                specimens: [
+                    { 
+                        emoji: "🪸", 
+                        name: "造礁石珊瑚 (Hard Corals)", 
+                        desc: "百萬級別的克隆無脊椎動物共同體。利用分泌黏液捕捉海中懸浮質，並利用體壁內的蟲黃藻實施化學工廠式的自養運作。",
+                        guide: "🟡 脆弱！對海水溫度及酸鹼值（微小偏向酸性即溶解）極度敏感。嚴禁在其周圍釋放任何高溫引擎廢熱！"
+                    },
+                    { 
+                        emoji: "🦈", 
+                        name: "軟骨裂口捕食魚類 (Elasmobranchii - 鯊魚)", 
+                        desc: "完美的流線型水下推進體. 外表佈滿感應周圍百萬分之一伏特肌肉電訊號的『羅倫氏壺腹』。具有不斷更替、硬度極高的幾丁質/鈣質獵殺齒系。",
+                        guide: "🔴 掠食警報. 其對海水中的微量有機液體（如血液）極度敏感，會引發群體瘋狂。請確保降落艙防漏密封良好。"
+                    },
+                    {
+                        emoji: "🦑",
+                        name: "主動式光電擬態頭足類 (Octopoda - 烏賊)",
+                        desc: "無骨骼高維度流體生物. 其表皮細胞含有數百萬個色素細胞，可在毫秒內完成主動光譜融合（隱形、擬態） or 光電訊號溝通，具多核心神經叢分佈。",
+                        guide: "🟢 智力生命雛形。可嘗試使用可見光譜的色彩頻率變化與其進行基礎幾何邏輯代數溝通。"
+                    },
+                    {
+                        emoji: "🦠",
+                        name: "水體氧氣首要生產者 (Cyanobacteria - 藍綠菌與微藻)",
+                        desc: "漂浮於表層洋流的單細胞原核微藻。佔地表面積最大的氧氣製造源，其分子系統吸收極深處陽光，進行水的催化裂解，製造了地表近 50% 的游離大氣氧。",
+                        guide: "🟢 安全且寶貴。可直接捕獲作為星際飛船大氣再生倉（Oxygen Scrubber）的初始培育菌種。"
+                    }
+                ]
+            },
+            abyssal_pelagic: {
+                title: "03 / 深海無光帶生態系 (Abyssal Pelagic Zone)",
+                tag: "DECRYPTION STATUS: 100% COMPLETE (LIQUID DESERT PROBE)",
+                icon: "🌊",
+                chem: "水 (H₂O) · 溶解氧 · 溶解有機碎屑 (海洋雪)",
+                ph: "7.6 - 7.9 (受溶解二氧化碳增加影響)",
+                pressure: "400.0 - 600.0 atm (超重型靜水高壓帶)",
+                rad: "0.01 - 0.03 μSv/h (水體超重力屏蔽宇宙射線)",
+                biomass: "低 (地球上最遼闊但稀薄的生命浮游體系)",
+                threat: "極高 (極端物理高壓、缺乏可見光譜、極寒低溫環境)",
+                summary: "完全與太陽光譜隔離、缺乏固體支撐，生存於高壓低溫流體中的特化深海迷宮。",
+                desc: "水深 4,000 公尺至 6,000 公尺的深海平原上方。這裡完全沒有陽光，所有的初級生產力都依賴從上方表層海域緩緩飄落的「海洋雪（Marine Snow）」（生物屍體與有機碎屑）。生物演化出呈凝膠狀、含水量極高且無骨骼的身體，以消除內外巨大的大氣壓差，並廣泛利用自體發光進行誘捕與求偶。",
+                specimens: [
+                    {
+                        emoji: "🐙",
+                        name: "大王酸漿魷 (Mesonychoteuthis hamiltoni)",
+                        desc: "地球最大的無脊椎流體動物之一。眼睛大小如人類頭部，可捕捉極微弱的生物光。其觸手末端帶有可 360 度旋轉的硬質金屬狀鈎爪，以抵抗抹香鯨的獵捕。",
+                        guide: "🔴 具威脅。其體型龐大且觸手活動極其敏捷，探探探測器靠近時請維持高頻主動防護罩。"
+                    },
+                    {
+                        emoji: "🐟",
+                        name: "深海鮟鱇魚 (Ceratioidei - 角鮟鱇)",
+                        desc: "特化掠食魚類。其頭部演化出由背鰭變形而來的「發光釣竿」，內部寄生著能進行化學發光的共生細菌。雌雄個體存在極端體型差異，雄魚會永久寄生融合於雌魚體表。",
+                        guide: "🟡 警戒。請勿被其散發的點狀冷光源吸引，這通常是高能物理撕咬陷阱的引導標誌。"
+                    },
+                    {
+                        emoji: "🪼",
+                        name: "冥河水母 (Stygiomedusa gigantea)",
+                        desc: "直徑可達 1 公尺的巨型浮游半透明膠體生命。不具備螫刺刺絲胞，而是演化出 4 條長達 10 公尺、如同絲帶般的口腕，在漆黑海水中進行大面積有機質掃描收集。",
+                        guide: "🟢 安全。其體壁結構極為溫和，是研究深海柔性流體動力學的最佳活體範本。"
+                    },
+                    {
+                        emoji: "🐡",
+                        name: "底棲水滴魚 (Psychrolutes marcidus)",
+                        desc: "生活於 1,200 公尺底棲處的深海魚類。身體主要由密度略小於水的凝膠狀肉質組成，沒有強固的骨骼與肌肉。這種極致的「無骨結構」使其在強壓下不易變形，並能在海底無耗能漂浮。",
+                        guide: "🟢 極安全。脫離高壓水體至地表時會因膨脹而變形，請使用高壓維持儀（Hyperbaric Chamber）進行原形採集。"
+                    }
+                ]
+            },
+            polar: {
+                title: "04 / 極地與凍土冰原 (Polar Ice Caps)",
+                tag: "DECRYPTION STATUS: 100% COMPLETE (CRYOSPHERE PROBE)",
+                icon: "❄️",
+                chem: "固態水 (H₂O) · 固態甲烷結晶 · 地表冰蓋",
+                ph: "6.0 - 7.0 (冰融化稀釋水體)",
+                pressure: "0.95 - 1.00 atm (部分高海拔高寒地帶)",
+                rad: "0.15 - 0.25 μSv/h (臭氧層稀薄，宇宙射線背景偏高)",
+                biomass: "極低 (主要高度集中在相鄰未凍結洋流中)",
+                threat: "高 (大範圍劇烈吸熱反應、暴露凍傷、暴風雪失聯)",
+                summary: "地球自轉軸極寒端，以水分子固態結晶形式封存能量之極限板塊。",
+                desc: "極地冰原（南北兩極）是地球生物圈的天然冷卻儲存庫。由於日照輻體角度低，該區處於長期的固態水冰凍狀態。生命演化出高度密集的保溫屏障（例如具脂肪層的恆溫脊椎動物）或處於超低代謝的脫水孢子休眠態，在冰封下儲存著漫長地質時代的古老遺傳訊息。",
+                specimens: [
+                    { 
+                        emoji: "🐻", 
+                        name: "極地熱力隔絕哺乳獸 (Ursus maritimus - 北極熊)", 
+                        desc: "地表最大型的陸行肉食性碳基動物。其毛髮呈中空無色素管狀，能引導紅外線直達黑色皮層進行高效光熱轉化，皮下附有厚達10公分的保溫脂質。",
+                        guide: "🔴 極度危險！此生物極度飢餓且具有驚人的地表追蹤力，其熱量探測極強。在未穿戴重甲前請勿隨意著陸其領地。"
+                    },
+                    { 
+                        emoji: "🌱", 
+                        name: "極寒岩石共生物 (Polar Lichens - 地衣)", 
+                        desc: "由真菌與微細藻類組成的完美共生複合體。能在極寒零下 $50^\\circ\\text{C}$ 以極微弱的化學能維持細胞壁穩定，甚至能在完全真空與外太空輻射環境下存活。",
+                        guide: "🟢 安全。可用於萃取抗極寒化學穩定劑或用於星球大氣改造實驗。"
+                    },
+                    {
+                        emoji: "🐧",
+                        name: "低阻力群體恆溫羽禽 (Spheniscidae - 企鵝)",
+                        desc: "高度特化的無飛航力鳥類。翅膀演化為高密度水下推進鰭。陸地行走時依靠群聚集體『熱量均攤』機制，以週期性位移防止極限降溫。",
+                        guide: "🟢 溫馴。其行為對外星探測器幾乎無威脅，適合近距離光學觀測。"
+                    },
+                    {
+                        emoji: "🦐",
+                        name: "高寒海域基石甲殼類 (Euphausia superba - 南極磷蝦)",
+                        desc: "體長僅數公分的微型甲殼類生物，但其群體總質量高達數億噸。其外殼含有高密度氟化物，能在極度冰冷、極少食物的冬夜冰層下依靠吞食冰藻活命。",
+                        guide: "🟢 安全。極具潛力的星際高密度脂質與蛋白質提取源，是極地生態系的核心分子鏈節。"
+                    }
+                ]
+            },
+            abyssal: {
+                title: "05 / 深海火山熱泉 (Hydrothermal Vents)",
+                tag: "DECRYPTION STATUS: 100% COMPLETE (EXTREMOPHILE HUD)",
+                icon: "🌋",
+                chem: "硫化氫 (H₂S) · 重金屬多金屬硫化物 · 超臨界水",
+                ph: "2.8 - 4.5 (強酸性熱噴口環境)",
+                pressure: "250 - 450 atm (超高重力靜水壓)",
+                rad: "0.20 - 0.40 μSv/h (地殼深層放射性元素釋出)",
+                biomass: "中 (圍繞熱泉出口之極高局部密度群落)",
+                threat: "極高 (超臨界高溫、熔融岩漿、酸性腐蝕、高壓擠碎)",
+                summary: "完全與太陽光譜隔離，依賴地熱與重金屬化學氧化能流的特異生命圈。",
+                desc: "位於大洋中脊，板塊擴張帶的裂隙。極寒的深海水滲入地殼受岩漿加熱，溶解大量過渡金屬（鐵、銅、鋅）與硫化物後噴出。此處生命不依賴光合作用，而是以古老的『化學無機自營作用』為根基，由嗜極細菌氧化硫化氫產生 ATP，支持起一整條奇特的海底非日照食物網。",
+                specimens: [
+                    { 
+                        emoji: "🐛", 
+                        name: "巨型無口硫化管蟲 (Riftia pachyptila)", 
+                        desc: "體長可達 2.4 公尺。體內無嘴、無肛門、無消化道，完全依賴其巨大的「營養體」器官內數千億個共生化學合成菌，直接提供有機碳水化合物。",
+                        guide: "🟡 脆弱。其生理架構深度適應超高壓，將其打撈至地表（1atm）會引發急性細胞破裂。請在原位觀測。"
+                    },
+                    { 
+                        emoji: "🦐", 
+                        name: "熱輻射感應盲蝦 (Rimicaris exoculata)", 
+                        desc: "眼部退化，但在背部演化出一個呈裸露狀的光敏斑塊，專門捕捉深海噴口因高達 $350^\\circ\\text{C}$ 高溫所釋放的極微弱黑體輻射（近紅外光），避免被燙熟。",
+                        guide: "🟡 觀測警報。請關閉您的超高強度探照燈，否則將徹底摧毀其背部的極敏感光感應斑。"
+                    },
+                    {
+                        emoji: "🦠",
+                        name: "產甲烷嗜極古菌 (Methanococcus jannaschii)",
+                        desc: "地球最古老的生命形態之一，能在壓力 $200\\text{ atm}$ 及溫度 $85^\\circ\\text{C}$ 下極速分裂。利用二氧化碳與氫氣進行代謝，副產物為甲烷氣體。",
+                        guide: "🟢 寶貴資產！其具備極高價值的耐高溫、耐強酸酶。可用於星際生物反應器與大氣生成。"
+                    },
+                    {
+                        emoji: "🦀",
+                        name: "多毛共生雪人蟹 (Kiwa puravida)",
+                        desc: "生活於深海冷泉或熱液口附近的甲殼類生物。其螯肢上覆蓋著濃密的毛髮狀結構，被稱為『剛毛』。雪人蟹會主動在流動的噴口水流中舞動雙螯，目的是『放牧』與培育剛毛上的嗜硫細菌，並用特化的口器刷食它們。",
+                        guide: "🟢 安全。這是一種罕見的水下自主農牧智慧生命形式，可以用於研究非陽光能量閉環生態系。"
+                    }
+                ]
+            },
+            atmosphere: {
+                title: "06 / 雲霄大氣生態系 (Atmospheric Biozone)",
+                tag: "DECRYPTION STATUS: 95% COMPLETE (FLUID TRAVEL)",
+                icon: "☁️",
+                chem: "雙原子氮 (N₂) · 二原子氧 (O₂) · 浮游細塵粒子",
+                ph: "5.0 - 6.0 (受碳酸與酸雨氣溶膠影響)",
+                pressure: "0.20 - 0.90 atm (隨海拔高度增加快速銳減)",
+                rad: "0.20 - 0.80 μSv/h (缺乏地表大氣屏蔽，高能射線頻繁)",
+                biomass: "低 (多呈高速流動與隨機擴散狀態)",
+                threat: "中 (強對流剪切風、高速冰雹物理撞擊)",
+                summary: "以流體空氣為媒介，利用流體動力學實施滑行、遷徙之立體動態維度。",
+                desc: "大氣生態圈（主要是對流層與平流層下部）是一個高動能的生命過渡區。除了數以萬計的氣溶膠微生物、花粉及真菌孢子在大氣中進行長達數千公里的被動全球漂移外，這裏也是具備發達胸肌、中空羽骨結構之高度進化脊椎動物（鳥類）實施遷徙、繁衍與超視距捕食的主戰場。",
+                specimens: [
+                    { 
+                        emoji: "🦅", 
+                        name: "氣流導航飛行掠食禽 (Accipitridae - 鷹)", 
+                        desc: "具有雙重聚光視網膜的頂級空中觀測者。其視覺分辨率為人類的 4-8 倍。擁有極其完美的空氣動力學羽翼結構，能捕捉熱氣流實施無耗能滑翔。",
+                        guide: "🟢 友善觀測。在空中遇到時請勿使用超音波哨音，這會干擾其精細的中耳平衡泡導航。"
+                    },
+                    { 
+                        emoji: "🐝", 
+                        name: "高頻振翅節肢昆蟲 (Insects - 蜜蜂/甲蟲)", 
+                        desc: "擁有堅韌輕巧的幾丁質外骨骼，並利用高速扭轉肌肉驅動翅膀（每秒達 200 次以上），在流體空氣中產生渦流升力，進行精準懸停與轉向。",
+                        guide: "🟢 安全。地球植物的重要授粉者，是植物繁育鏈不可或缺的關鍵。請避開其大型巢穴以免觸發集體螫刺。"
+                    },
+                    {
+                        emoji: "🌫️",
+                        name: "雲層氣溶膠活菌體 (Atmospheric Bacteria)",
+                        desc: "主要由假單胞菌等抗凍蛋白細菌組成。它們懸浮在雲層水滴中，甚至主動利用其體表的『成冰活性』促使水滴凝結成雨雪，進而隨雨水降落地表完成繁衍循環。",
+                        guide: "🟢 無害。可用於研究人工造雨、雲層電量控制之生物化學催化劑。"
+                    },
+                    {
+                        emoji: "🦋",
+                        name: "跨世代地磁導航蝶 (Danaus plexippus - 帝王蝶)",
+                        desc: "重量僅有 0.5 克的微型鱗翅目飛行生物。每年能橫跨 4800 公里實施洲際超遠程遷徙。最奇特的是，其單向航程耗時長於其壽命，其導航資訊完全固化於基因密碼中，透過跨越 4 代個體接力完成該航線。",
+                        guide: "🟢 安全且驚奇。可解密其微型大腦內的偏振光和地球微弱磁場多模態導航演算法。"
+                    }
+                ]
+            },
+            urban: {
+                title: "07 / 人類都市與人造共生圈 (Urbanized Tech-Biotope)",
+                tag: "DECRYPTION STATUS: 90% COMPLETE (INTELLIGENCE HUB)",
+                icon: "🏙️",
+                chem: "矽酸鹽混凝土 · 碳氫化合物（塑料） · 高頻 GHz 電磁輻射",
+                ph: "6.5 - 7.5 (受人工排放污水調控)",
+                pressure: "1.00 atm (人工恆溫與恆壓室內空間)",
+                rad: "0.10 - 0.15 μSv/h (部分人造同位素儀器及石材建材微弱釋放)",
+                biomass: "高 (高密度智人、大量人造家禽及垃圾伴生生命體)",
+                threat: "中 (含有大量高速移動之噸級鋼鐵機械、極強電磁波噪聲)",
+                summary: "由地球優勢高智商碳基主導者利用物理、化學工程，對自然生態實施大範圍強行重塑的科技生物圈。",
+                desc: "都市共生圈是地球最年輕、地質影響力擴張最狂暴的生態圈。人類以非自然材料覆蓋土地，建立了高密度的非自然熱力島。在此生態中，傳統的生物演化鏈被科技文化選擇所取代。大量伴生動植物演化出驚人的適應力，例如改變鳴叫頻率以避開城市噪音，或直接以人類的工業廢棄物為主要能量攝取來源。",
+                specimens: [
+                    { 
+                        emoji: "🧠", 
+                        name: "主導物種：智人 (Homo Sapiens - 人類)", 
+                        desc: "雖然缺乏銳利爪牙或厚實皮毛，但其神經元網絡連結數高達 $10^{14}$。能製造外骨骼、操縱核聚變與半導體電磁訊號，目前重度依賴電子網絡維繫其集體社會意識運作。",
+                        guide: "🟡 複雜多變。其個體行為具備極高隨機性（包含高度創造力與自我毀滅性）。接觸時建議使用最主流語言編碼，並展示非物理攻擊手勢。"
+                    },
+                    { 
+                        emoji: "🐦", 
+                        name: "都市適應鴉科鳥類 (Corvidae - 烏鴉/喜鵲)", 
+                        desc: "具有超高大腦生物體重比的智慧鳥類。能識別人類個體面孔並在群體間傳遞恩怨，會主動利用人造機械（例如行駛的車輪）壓碎堅果，或使用鐵絲製成工具探取食物。",
+                        guide: "🟢 友善交流。可向其投餵少量高蛋白質堅果，這能讓您在城市探險中迅速獲得一位忠誠的空中哨兵與導航員。"
+                    },
+                    {
+                        emoji: "🐀",
+                        name: "夜行性伴生齧齒動物 (Rattus norvegicus - 褐家鼠)",
+                        desc: "適應力超常的雜食哺乳動物。擁有自我磨利、能咬穿金屬管道的鈣質門齒。具備驚人的群體繁衍速率，能完全在人類排水網絡與廢棄物鏈中實現繁育。",
+                        guide: "🟡 警戒。它們可能攜帶多種針對碳基哺乳動物的病原體。請確保著陸裝甲的過濾隔絕防護無破損。"
+                    },
+                    {
+                        emoji: "🐱",
+                        name: "地表精神控制者 (Felis catus - 貓)",
+                        desc: "表面上為人類馴化的四足毛茸哺乳伴生寵物，實際上演化出高效率的寄生型控制鏈。其能發出完美模擬地球智人幼兒哭聲的 $220 - 520\text{ Hz}$ 音頻，強迫智人無償提供庇護所與高純度脂質蛋白餐。",
+                        guide: "🔴 高度防範！請忽視其裝作無害的肚皮展示（這通常是捕捉物理陷阱）。其指爪上的病原體可能引發外星組織急性過敏。"
+                    }
+                ]
+            }
+        };
+
+        const modal = document.getElementById('scanner-modal');
+
+        function openScanner(ecosystemKey) {
+            const data = scanDatabase[ecosystemKey];
+            if (!data) return;
+
+            document.getElementById('modal-tag').innerText = data.tag;
+            document.getElementById('modal-icon').innerText = data.icon;
+            document.getElementById('modal-title').innerText = data.title;
+            document.getElementById('modal-summary').innerText = data.summary;
+            document.getElementById('modal-chem').innerText = data.chem;
+            document.getElementById('modal-ph').innerText = data.ph;
+            document.getElementById('modal-pressure').innerText = data.pressure;
+            document.getElementById('modal-rad').innerText = data.rad;
+            document.getElementById('modal-biomass').innerText = data.biomass;
+            document.getElementById('modal-threat').innerText = data.threat;
+            document.getElementById('modal-desc').innerText = data.desc;
+
+            // 渲染多個高度詳細的標本
+            const specimensBox = document.getElementById('modal-specimens');
+            specimensBox.innerHTML = ''; // 清空
+            data.specimens.forEach(spec => {
+                specimensBox.innerHTML += `
+                    <div class="specimen-item flex flex-col md:flex-row items-start md:items-center space-y-2 md:space-y-0 md:space-x-4 bg-black/60 p-4 rounded-xl border border-emerald-500/10">
+                        <span class="text-4xl p-1 bg-emerald-500/5 rounded border border-emerald-500/10 flex items-center justify-center self-start md:self-center">${spec.emoji}</span>
+                        <div class="flex-grow space-y-1">
+                            <h6 class="text-sm font-bold text-emerald-400 font-mono">${spec.name}</h6>
+                            <p class="text-xs text-gray-300 leading-relaxed">${spec.desc}</p>
+                            <p class="text-[11px] font-semibold text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded inline-block font-mono mt-1">${spec.guide}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 顯示彈窗
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            
+            // 提醒 MathJax 重新掃描新插入 Modal 的 LaTeX 公式
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise([specimensBox, document.getElementById('modal-desc')]);
+            }
+        }
+
+        function closeScanner() {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // 點擊彈窗外部關閉
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal || e.target.classList.contains('modal-zoom-area')) {
+                closeScanner();
+            }
+        });
+
+        // 按 ESC 鍵關閉
+        window.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeScanner();
+            }
+        });
+
+        // --- 3. 重力模擬器 ---
+        let currentGravity = 9.8;
+        const apple = document.getElementById('falling-object');
+        
+        function setGravity(g, planetName) {
+            currentGravity = g;
+            document.getElementById('grav-val').innerText = g;
+            document.getElementById('grav-planet').innerText = planetName;
+            
+            const buttons = document.querySelectorAll('#tools button');
+            buttons.forEach(btn => {
+                if (btn.innerText.includes(g)) {
+                    btn.classList.add('bg-emerald-500', 'text-black');
+                    btn.classList.remove('bg-gray-700', 'text-gray-200');
+                } else if (btn.innerText !== '投下物體' && btn.innerText !== '解析與編譯地球語') {
+                    btn.classList.remove('bg-emerald-500', 'text-black');
+                    btn.classList.add('bg-gray-700', 'text-gray-200');
+                }
+            });
+            dropApple();
+        }
+
+        function dropApple() {
+            apple.style.transition = 'none';
+            apple.style.top = '10px';
+            apple.offsetHeight; // 驅動重繪
+            
+            // 計算下落時間
+            let duration = Math.sqrt(20 / currentGravity) * 0.7;
+            
+            // 改進彈跳物理回饋：藉由 CSS Transition 完成彈起動作
+            apple.style.transition = `top ${duration}s cubic-bezier(0.55, 0.055, 0.675, 0.19)`;
+            apple.style.top = '130px'; // 落地
+            
+            // 監聽落地事件，觸發物理反彈
+            setTimeout(() => {
+                if (currentGravity > 1.0) {
+                    let bounceUpHeight = Math.max(10, 130 - (100 / (currentGravity * 0.25))); // 根據重力計算反彈高度
+                    let bounceDuration = duration * 0.8;
+                    apple.style.transition = `top ${bounceDuration}s cubic-bezier(0.215, 0.610, 0.355, 1)`;
+                    apple.style.top = `${bounceUpHeight}px`; // 第一次彈起
+                    
+                    setTimeout(() => {
+                        apple.style.transition = `top ${bounceDuration}s cubic-bezier(0.55, 0.055, 0.675, 0.19)`;
+                        apple.style.top = '130px'; // 再次落地
+                    }, bounceDuration * 1000);
+                }
+            }, duration * 1000);
+        }
+
+        // --- 4. 語言翻譯機 ---
+        const dictionary = [
+            "你好，地球人！我們帶著和平前來。",
+            "這顆藍色星球比我想像中還要富含水蒸氣。",
+            "我想喝一盤你們稱之為『熱巧克力』的液態化學混合物。",
+            "請問哪裡可以幫我的反重力引擎補充超導能量？",
+            "你們地球上的貓，究竟是在哪個世紀接管這顆星球的？",
+            "多麼奇妙的重力環境，我的觸手感覺無比輕盈！"
+        ];
+
+        function translateAlienText() {
+            const input = document.getElementById('alien-text').value.trim();
+            const resultBox = document.getElementById('translation-result');
+            
+            if (!input) {
+                resultBox.innerHTML = `<span class="text-red-400">❌ 請先輸入一些外星符號或字元！</span>`;
+                return;
+            }
+
+            resultBox.innerHTML = `<span class="text-emerald-400 animate-pulse"><i class="fa-solid fa-spinner animate-spin"></i> 星際數據庫比對中...</span>`;
+            
+            setTimeout(() => {
+                const randomChoice = dictionary[Math.floor(Math.random() * dictionary.length)];
+                resultBox.innerHTML = `
+                    <div class="space-y-1">
+                        <p class="text-xs text-emerald-500 font-mono">// 解碼成功 (編譯率 99.8%)：</p>
+                        <p class="text-base font-bold text-white">「 ${randomChoice} 」</p>
+                    </div>
+                `;
+            }, 1000);
+        }
+
+        // --- 5. Gemini-2.5-Flash API 互動整合 ---
+        const apiKey = ""; // 依規定留空，環境將於運行時注入
+
+        function presetQuestion(q) {
+            document.getElementById('ai-prompt').value = q;
+        }
+
+        async function fetchWithRetry(url, options, maxRetries = 5) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                    if (response.status === 429 || (response.status >= 500 && response.status < 600)) {
+                        // 遇到流控時退避重試
+                    } else {
+                        throw new Error(`HTTP Error: ${response.status}`);
+                    }
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                }
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+            throw new Error("超過最大重試次數");
+        }
+
+        async function queryGemini() {
+            const prompt = document.getElementById('ai-prompt').value.trim();
+            const responseBox = document.getElementById('ai-response');
+            const statusBox = document.getElementById('ai-status');
+            const sendBtn = document.getElementById('send-btn');
+
+            if (!prompt) {
+                responseBox.innerHTML = `<span class="text-red-400">❌ 請先輸入給地球全知代理的問題！</span>`;
+                return;
+            }
+
+            statusBox.innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-yellow-500 animate-ping"></span>
+                <span class="text-yellow-400">正與 Gemini-2.5-Flash 量子通道連線中...</span>
+            `;
+            responseBox.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-6 space-y-2">
+                    <i class="fa-solid fa-satellite-dish text-4xl text-emerald-400 animate-bounce"></i>
+                    <p class="text-xs font-mono text-emerald-400">發射超空間波包，正在請求星際伺服器回應...</p>
+                </div>
+            `;
+            sendBtn.disabled = true;
+            sendBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            const systemPrompt = "你是一位專門接待外星訪客的地球大使/地球全知代理（Earth Info Agent）。外星人對地球上的任何事情都感到好奇與疑惑。你的職責是用幽默、風趣、符合科幻風格（帶著外星視角、星際座標術語、碳基生命研究等幽默感），但內容百分之百正確的地球知識來解答他們的問題。請用繁體中文回答。";
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: prompt }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            try {
+                const data = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (replyText) {
+                    responseBox.innerHTML = `<div class="text-white text-sm whitespace-pre-wrap">${replyText}</div>`;
+                    statusBox.innerHTML = `
+                        <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                        <span class="text-green-400">數據波接收完成。</span>
+                    `;
+                    if (window.MathJax && window.MathJax.typesetPromise) {
+                        window.MathJax.typesetPromise([responseBox]);
+                    }
+                } else {
+                    throw new Error("無法解析回傳的文本內容");
+                }
+            } catch (error) {
+                console.error(error);
+                responseBox.innerHTML = `
+                    <div class="p-3 bg-red-950/40 border border-red-500/30 text-red-300 rounded text-xs space-y-2">
+                        <p class="font-bold">⚠️ 星際通訊干擾：數據接收失敗</p>
+                        <p>原因: ${error.message}</p>
+                        <p class="text-gray-400">這可能是由於超空間磁阻干擾或環境金鑰無效。請稍後再試，或嘗試在本地調整您的接收天線。</p>
+                    </div>
+                `;
+                statusBox.innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                    <span class="text-red-400">通訊鏈路中斷</span>
+                `;
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // --- 6. 8-Bit 微型星際合成器 (Web Audio API Synthesizer) ---
+        let audioCtx = null;
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            return audioCtx;
+        }
+
+        function playSynthSound(freqs, duration, type = 'sine', sweepTo = null) {
+            try {
+                const ctx = getAudioContext();
+                if (ctx.state === 'suspended') {
+                    ctx.resume();
+                }
+                const osc = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                
+                osc.type = type;
+                osc.frequency.setValueAtTime(freqs[0], ctx.currentTime);
+                if (sweepTo) {
+                    osc.frequency.exponentialRampToValueAtTime(sweepTo, ctx.currentTime + duration);
+                } else if (freqs.length > 1) {
+                    freqs.forEach((freq, idx) => {
+                        osc.frequency.setValueAtTime(freq, ctx.currentTime + (idx * (duration / freqs.length)));
+                    });
+                }
+
+                gainNode.gain.setValueAtTime(0.15, ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                
+                osc.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {
+                console.warn("音訊播發受限:", e);
+            }
+        }
+
+        const sounds = {
+            collect: () => playSynthSound([261.6, 523.3], 0.15, 'triangle', 880), 
+            hit: () => playSynthSound([150, 60], 0.25, 'sawtooth', 40), 
+            unlock: () => playSynthSound([523.3, 659.3, 784.0, 1046.5], 0.5, 'sine'), 
+            win: () => playSynthSound([523.3, 587.3, 659.3, 784.0, 659.3, 784.0, 1046.5], 0.8, 'sine'), 
+            lose: () => playSynthSound([440, 415.3, 392, 349.2, 293.7], 0.8, 'sawtooth') 
+        };
+
+
+        // --- 7. 成就徽章狀態追蹤器 ---
+        const badgeState = {
+            contact: { id: "badge-contact", unlocked: false, name: "🪐 初次接觸", desc: "首次啟動生命探勘儀！" },
+            collector: { id: "badge-collector", unlocked: false, name: "🍃 元素採集者", desc: "單局內探勘收集達 5 個碳基生命元素！" },
+            shield: { id: "badge-shield", unlocked: false, name: "🛡️ 絕對防禦", desc: "在護盾 100% 完美狀態下達到 50 分！" },
+            victor: { id: "badge-victor", unlocked: false, name: "🏆 地球測繪大師", desc: "成功達到 100 分通關！" },
+            crash: { id: "badge-crash", unlocked: false, name: "☄️ 幽浮墜毀者", desc: "護盾受太空垃圾損毀歸零！" }
+        };
+
+        function unlockBadge(key) {
+            const b = badgeState[key];
+            if (b && !b.unlocked) {
+                b.unlocked = true;
+                
+                sounds.unlock();
+
+                const el = document.getElementById(b.id);
+                if (el) {
+                    el.classList.remove('opacity-35', 'border-gray-800');
+                    el.classList.add('badge-glow', 'border-emerald-400', 'bg-emerald-950/20');
+                    const iconContainer = el.querySelector('div');
+                    if (iconContainer) {
+                        iconContainer.classList.remove('text-emerald-400');
+                        iconContainer.classList.add('text-emerald-300', 'animate-bounce');
+                        setTimeout(() => iconContainer.classList.remove('animate-bounce'), 1500);
+                    }
+                }
+
+                triggerToast(b.name, b.desc);
+                updateBadgeCount();
+            }
+        }
+
+        function updateBadgeCount() {
+            let total = 0;
+            let unlocked = 0;
+            for (let k in badgeState) {
+                total++;
+                if (badgeState[k].unlocked) unlocked++;
+            }
+            document.getElementById('unlocked-count').innerText = `${unlocked}/${total}`;
+        }
+
+        function triggerToast(name, desc) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = "toast-slide cyber-bg border border-emerald-400 p-4 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.4)] flex items-center space-x-3 pointer-events-auto";
+            toast.innerHTML = `
+                <div class="text-3xl text-emerald-400"><i class="fa-solid fa-trophy animate-bounce"></i></div>
+                <div>
+                    <p class="text-[10px] font-mono text-emerald-500 tracking-widest uppercase">// ACHIEVEMENT UNLOCKED</p>
+                    <p class="text-sm font-bold text-white">${name}</p>
+                    <p class="text-xs text-gray-400">${desc}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 4000);
+        }
+
+
+        // --- 8. HTML5 Canvas 小遊戲：「地球生命元素收集戰」 (v1.4.1 優化) ---
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('game-score');
+        const shieldEl = document.getElementById('game-shield');
+        const startBtnLabel = document.getElementById('start-btn-label');
+        const startTouchBtn = document.getElementById('touch-start');
+
+        let animationFrameId;
+        let gameRunning = false;
+        let score = 0;
+        let shield = 100;
+        let collectedCountThisRun = 0; 
+
+        let ufoWidth = 50;
+        let ufoHeight = 25;
+        let ufoX = 0; 
+        let ufoY = 0;
+        let ufoSpeed = 8;
+        let ufoEmoji = "🛸";
+
+        let keys = {};
+        let touchLeftActive = false;
+        let touchRightActive = false;
+
+        let fallers = [];
+        const itemPool = [
+            { type: 'item', emoji: '🍃', text: '葉' },
+            { type: 'item', emoji: '🐟', text: '魚' },
+            { type: 'item', emoji: '💧', text: '水' },
+            { type: 'item', emoji: '🍎', text: '果' },
+            { type: 'danger', emoji: '🛰️', text: '垃圾' },
+            { type: 'danger', emoji: '🌧️', text: '酸雨' }
+        ];
+
+        window.addEventListener('keydown', e => { keys[e.key] = true; });
+        window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+        const touchLeftBtn = document.getElementById('touch-left');
+        const touchRightBtn = document.getElementById('touch-right');
+
+        touchLeftBtn.addEventListener('mousedown', () => { touchLeftActive = true; });
+        touchLeftBtn.addEventListener('mouseup', () => { touchLeftActive = false; });
+        touchLeftBtn.addEventListener('mouseleave', () => { touchLeftActive = false; });
+        touchLeftBtn.addEventListener('touchstart', (e) => { e.preventDefault(); touchLeftActive = true; });
+        touchLeftBtn.addEventListener('touchend', (e) => { e.preventDefault(); touchLeftActive = false; });
+
+        touchRightBtn.addEventListener('mousedown', () => { touchRightActive = true; });
+        touchRightBtn.addEventListener('mouseup', () => { touchRightActive = false; });
+        touchRightBtn.addEventListener('mouseleave', () => { touchRightActive = false; });
+        touchRightBtn.addEventListener('touchstart', (e) => { e.preventDefault(); touchRightActive = true; });
+        touchRightBtn.addEventListener('touchend', (e) => { e.preventDefault(); touchRightActive = false; });
+
+        startTouchBtn.addEventListener('click', toggleGame);
+
+        // 新增：Canvas 滑鼠與手指直接定位操控機制 (容錯度 100%)
+        function handlePointerMove(clientX) {
+            if (!gameRunning) return;
+            const rect = canvas.getBoundingClientRect();
+            const relativeX = clientX - rect.left;
+            // 轉換比例
+            const scaleX = canvas.width / rect.width;
+            ufoX = relativeX * scaleX;
+            // 邊防
+            if (ufoX < ufoWidth / 2) ufoX = ufoWidth / 2;
+            if (ufoX > canvas.width - ufoWidth / 2) ufoX = canvas.width - ufoWidth / 2;
+        }
+
+        // 滑鼠拖曳/滑動
+        canvas.addEventListener('mousemove', e => {
+            handlePointerMove(e.clientX);
+        });
+        canvas.addEventListener('mousedown', e => {
+            handlePointerMove(e.clientX);
+        });
+
+        // 觸控拖曳
+        canvas.addEventListener('touchmove', e => {
+            if (e.touches.length > 0) {
+                handlePointerMove(e.touches[0].clientX);
+            }
+        }, { passive: true });
+        canvas.addEventListener('touchstart', e => {
+            if (e.touches.length > 0) {
+                handlePointerMove(e.touches[0].clientX);
+            }
+        }, { passive: true });
+
+        // 畫布檢測尺寸與自我防呆容錯
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            // 如果容器尚未渲染完成（寬度為0），使用硬編碼安全寬高，避免程式崩潰
+            canvas.width = rect.width > 100 ? rect.width : 600;
+            canvas.height = rect.height > 100 ? rect.height : 360;
+            
+            ufoY = canvas.height - 45;
+            if (ufoX === 0 || ufoX > canvas.width) {
+                ufoX = canvas.width / 2;
+            }
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function toggleGame() {
+            if (gameRunning) {
+                stopGame("INTERRUPTED");
+            } else {
+                startGame();
+            }
+        }
+
+        function startGame() {
+            // 解鎖音訊
+            getAudioContext(); 
+            unlockBadge('contact');
+
+            resizeCanvas(); // 強制對齊畫布
+            score = 0;
+            shield = 100;
+            collectedCountThisRun = 0;
+            fallers = [];
+            gameRunning = true;
+            
+            scoreEl.innerText = score;
+            shieldEl.innerText = shield + "%";
+            shieldEl.className = "text-sky-400 font-bold";
+            startBtnLabel.innerText = "中止分析";
+            startTouchBtn.classList.remove('bg-emerald-500');
+            startTouchBtn.classList.add('bg-red-500', 'text-white');
+
+            gameLoop();
+        }
+
+        function stopGame(status) {
+            gameRunning = false;
+            cancelAnimationFrame(animationFrameId);
+            startBtnLabel.innerText = "開始分析";
+            startTouchBtn.classList.add('bg-emerald-500');
+            startTouchBtn.classList.remove('bg-red-500', 'text-white');
+
+            ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.font = "bold 20px 'Space Grotesk'";
+            ctx.textAlign = "center";
+
+            if (status === "WIN") {
+                sounds.win();
+                unlockBadge('victor'); 
+
+                ctx.fillStyle = "#10b981";
+                ctx.fillText("🎉 測繪解密完成 (100% SUCCESS) 🎉", canvas.width / 2, canvas.height / 2 - 20);
+                ctx.font = "14px 'Share Tech Mono'";
+                ctx.fillStyle = "#f3f4f6";
+                ctx.fillText("已建立地球完整碳基生命光譜檔案，傳送回母星！", canvas.width / 2, canvas.height / 2 + 10);
+            } else if (status === "LOSE") {
+                sounds.lose();
+                unlockBadge('crash'); 
+
+                ctx.fillStyle = "#ef4444";
+                ctx.fillText("💥 護盾過載崩潰 (ANALYSIS FAIL) 💥", canvas.width / 2, canvas.height / 2 - 20);
+                ctx.font = "14px 'Share Tech Mono'";
+                ctx.fillStyle = "#f3f4f6";
+                ctx.fillText("請校正防護罩，再次重新測試地球環境適應性！", canvas.width / 2, canvas.height / 2 + 10);
+            } else {
+                ctx.fillStyle = "#9ca3af";
+                ctx.fillText("🛰️ 星際連線中斷 🛰️", canvas.width / 2, canvas.height / 2 - 20);
+                ctx.font = "14px 'Share Tech Mono'";
+                ctx.fillStyle = "#f3f4f6";
+                ctx.fillText("點選下方 [開始分析] 重新啟動雷達搜集。", canvas.width / 2, canvas.height / 2 + 10);
+            }
+        }
+
+        function spawnFaller() {
+            if (Math.random() < 0.04) {
+                const choice = itemPool[Math.floor(Math.random() * itemPool.length)];
+                fallers.push({
+                    x: Math.random() * (canvas.width - 40) + 20,
+                    y: -20,
+                    speed: Math.random() * 2 + 2.5 + (score / 40), 
+                    type: choice.type,
+                    emoji: choice.emoji,
+                    size: 26
+                });
+            }
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 繪製背景網格線
+            ctx.strokeStyle = "rgba(16, 185, 129, 0.05)";
+            ctx.lineWidth = 1;
+            const gridSize = 40;
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+
+            // 移動 UFO (鍵盤支援)
+            if (keys['ArrowLeft'] || keys['a'] || keys['A'] || touchLeftActive) {
+                ufoX -= ufoSpeed;
+            }
+            if (keys['ArrowRight'] || keys['d'] || keys['D'] || touchRightActive) {
+                ufoX += ufoSpeed;
+            }
+
+            if (ufoX < ufoWidth / 2) ufoX = ufoWidth / 2;
+            if (ufoX > canvas.width - ufoWidth / 2) ufoX = canvas.width - ufoWidth / 2;
+
+            // 繪製並更新掉落物
+            spawnFaller();
+            for (let i = fallers.length - 1; i >= 0; i--) {
+                const f = fallers[i];
+                f.y += f.speed;
+
+                ctx.font = `${f.size}px serif`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(f.emoji, f.x, f.y);
+
+                // 碰撞檢測 (精準度調整)
+                const distY = Math.abs(f.y - ufoY);
+                const distX = Math.abs(f.x - ufoX);
+
+                if (distY < 22 && distX < ufoWidth / 2 + 12) {
+                    if (f.type === 'item') {
+                        sounds.collect(); 
+                        score += 10;
+                        collectedCountThisRun++;
+                        if (score >= 100) score = 100;
+                        scoreEl.innerText = score;
+
+                        if (collectedCountThisRun >= 5) {
+                            unlockBadge('collector');
+                        }
+
+                        if (score >= 50 && shield === 100) {
+                            unlockBadge('shield');
+                        }
+
+                    } else if (f.type === 'danger') {
+                        sounds.hit(); 
+                        shield -= 20;
+                        if (shield < 0) shield = 0;
+                        shieldEl.innerText = shield + "%";
+                        
+                        if (shield <= 40) {
+                            shieldEl.className = "text-red-500 font-bold animate-pulse";
+                        }
+                    }
+                    fallers.splice(i, 1);
+                    continue;
+                }
+
+                if (f.y > canvas.height + 20) {
+                    fallers.splice(i, 1);
+                }
+            }
+
+            // 繪製飛船
+            ctx.font = "32px serif";
+            ctx.fillText(ufoEmoji, ufoX, ufoY);
+
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = "#10b981";
+            ctx.fillStyle = "rgba(16, 185, 129, 0.4)";
+            ctx.beginPath();
+            ctx.ellipse(ufoX, ufoY + 12, 14, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            if (score >= 100) {
+                stopGame("WIN");
+            } else if (shield <= 0) {
+                stopGame("LOSE");
+            } else {
+                animationFrameId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+
+        // --- 9. 大氣雷利與米氏散射模擬器邏輯 ---
+        const optCanvas = document.getElementById('atmosphere-canvas');
+        const optCtx = optCanvas.getContext('2d');
+
+        function resizeOptCanvas() {
+            const rect = optCanvas.getBoundingClientRect();
+            optCanvas.width = rect.width > 100 ? rect.width : 500;
+            optCanvas.height = rect.height > 50 ? rect.height : 176;
+            updateAtmosphereSimulation();
+        }
+
+        function updateAtmosphereSimulation() {
+            if (!optCtx) return;
+
+            const angle = parseInt(document.getElementById('opt-angle').value);
+            const density = parseFloat(document.getElementById('opt-density').value);
+            const miePercent = parseInt(document.getElementById('opt-mie').value) / 100;
+
+            document.getElementById('opt-angle-val').innerText = `${angle}° (${angle === 90 ? '正午' : (angle < 45 || angle > 135 ? '黃昏/黎明' : '斜射')})`;
+            document.getElementById('opt-density-val').innerText = `${density.toFixed(1)}x`;
+            document.getElementById('opt-mie-val').innerText = `${Math.round(miePercent * 100)}% (${miePercent > 0.6 ? '重度沙塵' : (miePercent > 0.1 ? '輕度霧霾' : '純淨')})`;
+
+            optCtx.fillStyle = '#020617';
+            optCtx.fillRect(0, 0, optCanvas.width, optCanvas.height);
+
+            const centerX = optCanvas.width / 2;
+            const centerY = optCanvas.height + 40; 
+            const earthRadius = optCanvas.height * 0.8;
+            const atmosThickness = 60 * density; 
+
+            const gradientAtmos = optCtx.createRadialGradient(
+                centerX, centerY, earthRadius, 
+                centerX, centerY, earthRadius + atmosThickness
+            );
+
+            let r, g, b, skyDesc;
+            const normalizedAngle = Math.abs(90 - angle) / 75; 
+
+            if (normalizedAngle < 0.5) {
+                r = Math.round(14 + (180 * normalizedAngle));
+                g = Math.round(116 + (40 * normalizedAngle));
+                b = Math.round(210 - (100 * normalizedAngle));
+                skyDesc = "晴空湛藍 (Rayleigh 藍光主導)";
+            } else {
+                const sunsetFactor = (normalizedAngle - 0.5) * 2; 
+                r = Math.round(194 + (61 * sunsetFactor));
+                g = Math.round(156 - (96 * sunsetFactor));
+                b = Math.round(110 - (90 * sunsetFactor));
+                skyDesc = "霞光橙紅 (長波紅光透射主導)";
+            }
+
+            if (miePercent > 0) {
+                r = Math.round(r * (1 - miePercent) + 120 * miePercent);
+                g = Math.round(g * (1 - miePercent) + 110 * miePercent);
+                b = Math.round(b * (1 - miePercent) + 90 * miePercent);
+                skyDesc += ` + 灰白霾霧 (Mie 混濁效應)`;
+            }
+
+            document.getElementById('sky-desc').innerText = skyDesc;
+            document.getElementById('sky-desc').style.color = `rgb(${r}, ${g}, ${b})`;
+
+            gradientAtmos.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.8)`);
+            gradientAtmos.addColorStop(0.3, `rgba(${r}, ${g}, ${b}, 0.5)`);
+            gradientAtmos.addColorStop(1, 'rgba(16, 185, 129, 0)');
+
+            optCtx.fillStyle = gradientAtmos;
+            optCtx.beginPath();
+            optCtx.arc(centerX, centerY, earthRadius + atmosThickness, 0, Math.PI * 2);
+            optCtx.fill();
+
+            optCtx.fillStyle = '#047857'; 
+            optCtx.beginPath();
+            optCtx.arc(centerX, centerY, earthRadius, 0, Math.PI * 2);
+            optCtx.fill();
+
+            const radAngle = (angle * Math.PI) / 180;
+            const rayLength = optCanvas.width;
+            const startX = centerX + Math.cos(radAngle) * rayLength * 0.4;
+            const startY = centerY - Math.sin(radAngle) * rayLength * 0.4;
+
+            optCtx.strokeStyle = 'rgba(255, 253, 235, 0.4)';
+            optCtx.lineWidth = 3;
+            optCtx.beginPath();
+            optCtx.moveTo(startX, startY);
+            optCtx.lineTo(centerX, centerY - earthRadius); 
+            optCtx.stroke();
+
+            optCtx.fillStyle = '#fef08a';
+            optCtx.shadowBlur = 15;
+            optCtx.shadowColor = '#fbbf24';
+            optCtx.beginPath();
+            optCtx.arc(startX, startY, 12, 0, Math.PI * 2);
+            optCtx.fill();
+            optCtx.shadowBlur = 0; 
+
+            optCtx.fillStyle = '#10b981';
+            optCtx.beginPath();
+            optCtx.arc(centerX, centerY - earthRadius, 4, 0, Math.PI * 2);
+            optCtx.fill();
+            
+            optCtx.strokeStyle = '#10b981';
+            optCtx.lineWidth = 1;
+            optCtx.beginPath();
+            optCtx.arc(centerX, centerY - earthRadius, 10, 0, Math.PI * 2);
+            optCtx.stroke();
+        }
+
+        // 初始化
+        window.onload = function() {
+            dropApple();
+            resizeCanvas();
+            resizeOptCanvas();
+            
+            updateAtmosphereSimulation();
+
+            // 預置靜態 Canvas HUD
+            ctx.fillStyle = "rgba(17, 24, 39, 0.9)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#10b981";
+            ctx.font = "bold 16px 'Space Grotesk'";
+            ctx.textAlign = "center";
+            ctx.fillText("🛸 測繪系統待命中 🛸", canvas.width / 2, canvas.height / 2 - 15);
+            ctx.fillStyle = "#9ca3af";
+            ctx.font = "12px 'Share Tech Mono'";
+            ctx.fillText("按方向鍵 ◀/▶，或直接在畫布上按住左右滑動開始", canvas.width / 2, canvas.height / 2 + 15);
+        }
+    </script>
+</body>
+</html>
